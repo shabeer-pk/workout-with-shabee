@@ -121,14 +121,11 @@ async function loadHuman(url) {
       rest[name] = o.quaternion.clone();
     }
   });
-  // Scale so the figure is about 1.85 tall, then stand it on the floor.
-  const h = new THREE.Box3().setFromObject(root);
-  root.scale.setScalar(1.85 / (h.max.y - h.min.y));
+  // The file already has the right size (about 1.8 m tall, centimetres scaled to metres in the
+  // file) and stands on the floor at y = 0, so it is used as-is.
+  root.position.set(0, 0, 0);
   root.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(root);
-  root.position.y -= b.min.y;
-  root.updateMatrixWorld(true);
-  return { root, bones, rest, base: root.position.y };
+  return { root, bones, rest, base: 0 };
 }
 
 const DOWN = new THREE.Vector3(0, -1, 0);
