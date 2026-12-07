@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0c0a" />
+<title>Workout with Shabee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700;800&family=Noto+Sans+Arabic:wght@400;700;800&display=swap" />
+<style>
+:root {
+  --bg: #0d0c0a;
+  --panel: #171512;
+  --line: #2b2722;
+  --text: #f5f1ea;
+  --muted: #8d857a;
+  --accent: #f5b83d;
+  --rest: #4fb3a9;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.muted { color: var(--muted); }
+
+/* Home */
+.home { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
+.home h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: 1px; }
+.creator { margin: 0 0 8px; font-size: 12px; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; }
+.home-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.lang-switch { display: flex; gap: 6px; }
+.lang-switch button {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 10px; font-size: 13px;
+}
+.lang-switch button.active { background: var(--accent); color: #000; border-color: var(--accent); }
+.workout-list { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 20px; }
+.workout-card {
+  width: 100%; text-align: left; padding: 0; border-radius: 14px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line);
+  display: grid; gap: 0;
+}
+.card-body { display: grid; gap: 4px; padding: 12px 16px 16px; }
+.figure { width: 100%; }
+.workout-card:hover { border-color: var(--accent); }
+.workout-name { font-size: 18px; font-weight: 700; }
+.tag {
+  justify-self: start; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  background: var(--accent); color: #000; border-radius: 6px; padding: 2px 6px;
+}
+
+/* Session */
+.session {
+  min-height: 100dvh; max-width: 720px; margin: 0 auto;
+  display: flex; flex-direction: column; padding: 16px;
+  background: radial-gradient(circle at 30% 40%, #3a2a0c 0%, var(--bg) 60%);
+}
+.session.is-rest { background: radial-gradient(circle at 30% 40%, #0c2e2b 0%, var(--bg) 60%); }
+
+.session-top { display: flex; align-items: center; gap: 12px; }
+.session-title { flex: 1; display: grid; }
+.clock { display: grid; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.progress-bar { height: 4px; background: var(--line); border-radius: 4px; margin: 14px 0 0; overflow: hidden; }
+.progress-bar > div { height: 100%; background: var(--accent); transition: width 0.3s linear; }
+
+.stage { flex: 1; display: grid; place-items: center; gap: 12px; padding: 8px 0; }
+.timer-block { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.timer-block h2 { margin: 6px 0 0; font-size: clamp(22px, 5vw, 32px); }
+@media (min-width: 640px) { .stage { grid-template-columns: 1fr 1fr; } }
+
+.ring {
+  --p: 0;
+  width: min(180px, 52vw); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-content: center; text-align: center;
+  background:
+    radial-gradient(closest-side, var(--bg) 78%, transparent 80% 100%),
+    conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--line) 0);
+}
+.is-rest .ring { background:
+  radial-gradient(closest-side, var(--bg) 78%, transparent 80% 100%),
+  conic-gradient(var(--rest) calc(var(--p) * 1turn), var(--line) 0); }
+.big { font-size: clamp(56px, 14vw, 88px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+
+.exercise h2 { margin: 0; font-size: clamp(26px, 6vw, 40px); }
+.ml { margin: 4px 0 8px; color: var(--accent); font-size: 18px; }
+.is-rest .ml { color: var(--rest); }
+.cue { margin: 0; color: var(--muted); }
+
+.up-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 16px; }
+.chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+
+.controls { display: flex; justify-content: center; align-items: center; gap: 14px; padding-bottom: 8px; }
+.ghost { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 18px; }
+.play {
+  width: 76px; height: 76px; border-radius: 50%; border: none;
+  background: var(--accent); color: #000; font-size: 28px;
+}
+.done { text-align: center; font-size: 20px; color: var(--accent); }
+.figure-fallback { height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.app-error { padding: 16px; color: #ff8a80; }
+.app-error pre { white-space: pre-wrap; font-size: 12px; color: var(--muted); }
+
+/* Language-specific fonts (loaded from Google Fonts in index.html) */
+html[lang="ml"] { font-family: 'Noto Sans Malayalam', system-ui, sans-serif; }
+html[lang="ar"] { font-family: 'Noto Sans Arabic', system-ui, sans-serif; }
+.figure-note { position: absolute; left: 4px; bottom: 2px; font-size: 10px; color: var(--muted); opacity: 0.7; max-width: 90%; word-break: break-all; }
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<div id="root">ലോഡ് ചെയ്യുന്നു…</div>
+<script type="text/babel" data-presets="react">
+const { Component, useEffect, useMemo, useRef, useState, StrictMode } = React;
+const { createRoot } = ReactDOM;
+const THREE = window.THREE;
+
+// ---- src/engine/timer.js ----
+// Pure timer logic: no React, no DOM. Easy to test with `node --test`.
+
+// Turn a workout definition into a flat list of timed steps.
+// Workout shape:
+// {
+//   warmup:   [{ exercise, seconds }],
+//   circuit:  { rounds, exercises: [{ exercise, seconds }], restBetweenExercises, restBetweenRounds },
+//   cooldown: [{ exercise, seconds }],
+// }
+function buildTimeline(workout) {
+  const steps = [];
+
+  (workout.warmup ?? []).forEach((item) =>
+    steps.push({ kind: 'warmup', exercise: item.exercise, seconds: item.seconds })
+  );
+
+  const circuit = workout.circuit;
+  if (circuit) {
+    const { rounds, exercises, restBetweenExercises = 0, restBetweenRounds = 0 } = circuit;
+    for (let round = 1; round <= rounds; round++) {
+      exercises.forEach((item, i) => {
+        steps.push({
+          kind: 'work',
+          exercise: item.exercise,
+          seconds: item.seconds,
+          round,
+          rounds,
+          index: i + 1,
+          count: exercises.length,
+        });
+
+        const isLastInRound = i === exercises.length - 1;
+        const isLastRound = round === rounds;
+
+        if (!isLastInRound && restBetweenExercises > 0) {
+          steps.push({
+            kind: 'rest',
+            seconds: restBetweenExercises,
+            nextExercise: exercises[i + 1].exercise,
+            round,
+            rounds,
+          });
+        }
+        if (isLastInRound && !isLastRound && restBetweenRounds > 0) {
+          steps.push({
+            kind: 'rest',
+            seconds: restBetweenRounds,
+            nextExercise: exercises[0].exercise,
+            round: round + 1,
+            rounds,
+          });
+        }
+      });
+    }
+  }
+
+  (workout.cooldown ?? []).forEach((item) =>
+    steps.push({ kind: 'cooldown', exercise: item.exercise, seconds: item.seconds })
+  );
+
+  return steps.filter((s) => s.seconds > 0);
+}
+
+function totalSeconds(steps) {
+  return steps.reduce((sum, s) => sum + s.seconds, 0);
+}
+
+// Session state. status: 'ready' | 'running' | 'paused' | 'done'
+function createSession(steps) {
+  return {
+    steps,
+    index: 0,
+    remaining: steps.length ? steps[0].seconds : 0,
+    elapsed: 0,
+    status: steps.length ? 'ready' : 'done',
+  };
+}
+
+function start(s) {
+  if (s.status === 'done' || s.status === 'running') return s;
+  return { ...s, status: 'running' };
+}
+
+function pause(s) {
+  return s.status === 'running' ? { ...s, status: 'paused' } : s;
+}
+
+function toggle(s) {
+  return s.status === 'running' ? pause(s) : start(s);
+}
+
+function goTo(s, index) {
+  if (index < 0 || index >= s.steps.length) return s;
+  return { ...s, index, remaining: s.steps[index].seconds };
+}
+
+function next(s) {
+  if (s.index >= s.steps.length - 1) {
+    return { ...s, remaining: 0, status: 'done' };
+  }
+  return goTo(s, s.index + 1);
+}
+
+function prev(s) {
+  return goTo(s, Math.max(0, s.index - 1));
+}
+
+// Advance the clock by `dt` seconds. Moves through steps when a step runs out.
+function tick(s, dt) {
+  if (s.status !== 'running') return s;
+
+  const last = s.steps.length - 1;
+  let { index, remaining } = s;
+  const elapsed = s.elapsed + dt;
+  remaining -= dt;
+
+  while (remaining <= 0) {
+    if (index >= last) {
+      return { ...s, index, remaining: 0, elapsed, status: 'done' };
+    }
+    index += 1;
+    remaining += s.steps[index].seconds;
+  }
+
+  return { ...s, index, remaining, elapsed };
+}
+
+
+// ---- src/engine/poses.js ----
+// Joint angles (radians) for each exercise, as a function of phase (0..1 = one repetition).
+// Pure math, no three.js, so it can be tested with node.
+//
+// Conventions (applied in Figure3D):
+//   hipL/hipR, shL/shR  forward flex (positive = forward from hanging)
+//   kneeL/kneeR         knee bend (positive = shin swings back)
+//   elL/elR             elbow bend (positive = forearm bends further forward)
+//   hipAbL/hipAbR, abL/abR  out-to-side abduction
+//   lean                torso forward lean
+//   rootRot             whole-body tilt around the hips (about PLANK for floor exercises)
+//   lift                extra height after grounding (jump bounce)
+
+const TAU = Math.PI * 2;
+const PLANK = 1.25; // body tilt for plank-type exercises
+const PI_2 = Math.PI / 2; // lying on the back (supine)
+
+const bell = (p) => (1 - Math.cos(TAU * p)) / 2; // 0 -> 1 -> 0 over one cycle
+const wave = (p) => Math.sin(TAU * p); // -1 -> 1 -> -1 over one cycle
+
+const base = () => ({
+  lean: 0, rootRot: 0, lift: 0,
+  hipL: 0, hipR: 0, kneeL: 0, kneeR: 0,
+  shL: 0.12, shR: 0.12, elL: 0.15, elR: 0.15,
+  abL: 0.1, abR: 0.1, hipAbL: 0, hipAbR: 0,
+});
+
+const POSES = {
+  rest: (p) => ({ ...base(), lean: 0.03 * wave(p), lift: 0.01 * wave(p) }),
+
+  jumping_jacks: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      abL: 0.1 + 2.7 * k, abR: 0.1 + 2.7 * k, // arms sweep up overhead
+      shL: 0.1, shR: 0.1, elL: 0.1, elR: 0.1,
+      hipAbL: 0.3 * k, hipAbR: 0.3 * k, // legs spread
+      lift: 0.12 * Math.abs(wave(p)),
+    };
+  },
+
+  high_knees: (p) => {
+    const s = wave(p);
+    return {
+      ...base(),
+      lean: 0.08,
+      hipL: 1.4 * Math.max(0, s), kneeL: 1.4 * Math.max(0, s),
+      hipR: 1.4 * Math.max(0, -s), kneeR: 1.4 * Math.max(0, -s),
+      shL: 1.1 - 0.5 * s, shR: 1.1 + 0.5 * s,
+      elL: 1.5, elR: 1.5,
+      lift: 0.05 * Math.abs(s),
+    };
+  },
+
+  air_squat: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      lean: 0.45 * k,
+      hipL: 1.3 * k, hipR: 1.3 * k,
+      kneeL: 1.1 * k, kneeR: 1.1 * k,
+      shL: 1.6, shR: 1.6, elL: 0.2, elR: 0.2,
+    };
+  },
+
+  push_up: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      rootRot: PLANK,
+      shL: PLANK - 0.85 * k, shR: PLANK - 0.85 * k, // upper arm moves back at the bottom
+      elL: 0.85 * k, elR: 0.85 * k, // forearm stays vertical
+      abL: 0.25, abR: 0.25,
+    };
+  },
+
+  mountain_climbers: (p) => {
+    const s = wave(p);
+    return {
+      ...base(),
+      rootRot: PLANK,
+      shL: PLANK, shR: PLANK, elL: 0, elR: 0,
+      hipL: 1.0 * Math.max(0, s), kneeL: 1.0 * Math.max(0, s),
+      hipR: 1.0 * Math.max(0, -s), kneeR: 1.0 * Math.max(0, -s),
+      abL: 0.2, abR: 0.2,
+    };
+  },
+
+  reverse_lunge: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      lean: 0.12,
+      hipL: 1.2 * k, kneeL: 1.45 * k, // front leg bends
+      hipR: -0.6 * k, kneeR: 1.3 * k, // back leg steps behind
+      shL: 0.2, shR: 0.2, elL: 0.1, elR: 0.1,
+    };
+  },
+
+  kegel: () => ({ ...base(), lean: 0.02 }), // standing hold; the cue explains the squeeze
+
+  cat_cow: (p) => {
+    const s = wave(p);
+    return {
+      ...base(),
+      rootRot: PLANK, shL: PLANK, shR: PLANK, elL: 0, elR: 0,
+      hipL: 1.57, hipR: 1.57, kneeL: 1.57, kneeR: 1.57,
+      lean: 0.25 * s, abL: 0.2, abR: 0.2,
+    };
+  },
+
+  leg_swing: (p) => {
+    const s = wave(p);
+    return { ...base(), lean: 0.05, hipL: 0.6 * s, hipR: -0.6 * s, kneeL: 0.05, kneeR: 0.05 };
+  },
+
+  arm_circles: (p) => {
+    const s = Math.sin(TAU * p), c = Math.cos(TAU * p);
+    return { ...base(), shL: 1.5 + 0.9 * s, shR: 1.5 + 0.9 * s, abL: 1.3 + 0.4 * c, abR: 1.3 + 0.4 * c };
+  },
+
+  dead_bug: (p) => {
+    const s = wave(p);
+    const a = Math.max(0, s), b = Math.max(0, -s);
+    return {
+      ...base(),
+      rootRot: -PI_2,
+      shL: Math.PI / 2 - 1.2 * b, shR: Math.PI / 2 - 1.2 * a, elL: 0, elR: 0,
+      hipL: 1.5 - 1.2 * a, kneeL: 1.5 - 1.5 * a,
+      hipR: 1.5 - 1.2 * b, kneeR: 1.5 - 1.5 * b,
+    };
+  },
+
+  crunch: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      rootRot: -PI_2, lean: 0.55 * k,
+      hipL: 1.4, hipR: 1.4, kneeL: 1.5, kneeR: 1.5,
+      shL: -0.4, shR: -0.4, elL: 0.5, elR: 0.5,
+    };
+  },
+
+  leg_raise: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      rootRot: -PI_2,
+      hipL: 1.5 * k, hipR: 1.5 * k, kneeL: 0, kneeR: 0,
+      shL: 0, shR: 0, abL: 0.3, abR: 0.3,
+    };
+  },
+
+  glute_bridge: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      rootRot: -PI_2 + 0.5 * k,
+      hipL: 1.2, hipR: 1.2, kneeL: 1.2, kneeR: 1.2,
+      shL: 0, shR: 0, abL: 0.6, abR: 0.6,
+    };
+  },
+
+  donkey_kick: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      rootRot: PLANK, shL: PLANK, shR: PLANK, elL: 0, elR: 0,
+      hipL: 1.5, kneeL: 1.5,
+      hipR: 1.5 - 1.8 * k, kneeR: 1.5 - 1.5 * k,
+    };
+  },
+
+  superman: (p) => {
+    const k = bell(p);
+    return {
+      ...base(),
+      rootRot: Math.PI / 2, lean: -0.3 * k,
+      shL: 2.6, shR: 2.6, elL: 0, elR: 0,
+      hipL: -1.0 * k, hipR: -1.0 * k,
+      abL: 0.1, abR: 0.1,
+    };
+  },
+
+  bird_dog: (p) => {
+    const s = wave(p);
+    const a = Math.max(0, s), b = Math.max(0, -s);
+    return {
+      ...base(),
+      rootRot: PLANK,
+      shL: PLANK + 1.2 * a, shR: PLANK, elL: 0, elR: 0,
+      hipL: 1.57, kneeL: 1.57,
+      hipR: 1.57 - 1.8 * b, kneeR: 1.57 - 1.5 * b,
+    };
+  },
+
+  plank: () => ({
+    ...base(),
+    rootRot: PLANK,
+    shL: PLANK, shR: PLANK, elL: 0, elR: 0,
+    abL: 0.2, abR: 0.2,
+  }),
+};
+
+// Seconds for one full repetition of each exercise.
+const PERIOD = {
+  rest: 4,
+  jumping_jacks: 1.0,
+  high_knees: 0.8,
+  air_squat: 2.4,
+  push_up: 2.4,
+  mountain_climbers: 1.0,
+  reverse_lunge: 2.6,
+  plank: 2.0,
+  kegel: 4,
+  cat_cow: 4,
+  leg_swing: 1.6,
+  arm_circles: 2.4,
+  dead_bug: 2.4,
+  crunch: 2.0,
+  leg_raise: 2.6,
+  glute_bridge: 2.4,
+  donkey_kick: 2.4,
+  superman: 2.6,
+  bird_dog: 3.0,
+};
+
+// Pose for an exercise at a given phase (any number; wrapped into 0..1).
+function poseFor(exerciseId, phase) {
+  const fn = POSES[exerciseId] ?? POSES.rest;
+  const p = phase - Math.floor(phase);
+  return fn(p);
+}
+
+
+// ---- src/engine/skeleton2d.js ----
+// Side-view stick figure from the same joint angles as the 3D rig (engine/poses.js).
+// Points are [y, z] in figure units: z is forward (the figure faces +z), y is up.
+// Used when 3D is not available on the device.
+
+const R_FOOT = 0.085; // radius of the shin/foot capsule
+const R_HAND = 0.055; // radius of the forearm/hand capsule
+
+// Rotate a [y, z] vector by angle a (same convention as rotation.x in three.js).
+const rot = (v, a) => [
+  v[0] * Math.cos(a) - v[1] * Math.sin(a),
+  v[0] * Math.sin(a) + v[1] * Math.cos(a),
+];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+
+// Returns named points in world-ish coordinates, grounded so the lowest hand or foot touches y = 0.
+function skeleton(pose) {
+  const neck = rot([0.55, 0], pose.lean);
+  const head = rot([0.82, 0], pose.lean);
+
+  // Arms: abduction (sideways) is not visible from the side, so it is shown as a lift.
+  const arm = (k) => {
+    const flex = pose[`sh${k}`] + Math.max(0, pose[`ab${k}`] - 0.2) * 0.8;
+    const rs = pose.lean - flex;
+    const re = rs - pose[`el${k}`];
+    const elbow = add(neck, rot([-0.3, 0], rs));
+    const hand = add(elbow, rot([-0.28, 0], re));
+    return { elbow, hand };
+  };
+
+  // Legs: hip and knee angles accumulate down the chain.
+  const leg = (k) => {
+    const rh = -pose[`hip${k}`];
+    const rk = rh + pose[`knee${k}`];
+    const knee = rot([-0.42, 0], rh);
+    const ankle = add(knee, rot([-0.42, 0], rk));
+    return { knee, ankle };
+  };
+
+  const armL = arm('L');
+  const armR = arm('R');
+  const legL = leg('L');
+  const legR = leg('R');
+
+  const raw = {
+    hip: [0, 0],
+    neck,
+    head,
+    elbowL: armL.elbow,
+    handL: armL.hand,
+    elbowR: armR.elbow,
+    handR: armR.hand,
+    kneeL: legL.knee,
+    ankleL: legL.ankle,
+    kneeR: legR.knee,
+    ankleR: legR.ankle,
+  };
+
+  // Whole-body tilt (plank, lying down), then ground the lowest tip.
+  const pts = {};
+  for (const [key, value] of Object.entries(raw)) pts[key] = rot(value, pose.rootRot);
+
+  const lowest = Math.min(
+    pts.ankleL[0] - R_FOOT,
+    pts.ankleR[0] - R_FOOT,
+    pts.handL[0] - R_HAND,
+    pts.handR[0] - R_HAND
+  );
+  const dy = -lowest + pose.lift;
+  for (const key of Object.keys(pts)) pts[key] = [pts[key][0] + dy, pts[key][1]];
+  return pts;
+}
+
+
+// ---- src/data/exercises.js ----
+// Exercise library. Names and cues are in English (en), Malayalam (ml) and Arabic (ar).
+const EXERCISES = {
+  jumping_jacks: {
+    name: { en: 'Jumping Jacks', ml: 'ജമ്പിങ് ജാക്സ്', ar: 'قفزات جاك' },
+    cue: {
+      en: 'Arms up, feet wide, stay light',
+      ml: 'കൈകൾ മുകളിലേക്ക്, കാലുകൾ അകറ്റി, ലഘുവായി ചാടൂ',
+      ar: 'ارفع ذراعيك، افرد ساقيك، واقفز بخفة',
+    },
+  },
+  high_knees: {
+    name: { en: 'High Knees', ml: 'ഹൈ നീസ്', ar: 'رفع الركب' },
+    cue: {
+      en: 'Knees to hip height, fast arms',
+      ml: 'കാൽമുട്ട് ഇടുപ്പിന്റെ ഉയരത്തിൽ, കൈകൾ വേഗത്തിൽ',
+      ar: 'ارفع ركبتيك إلى مستوى الورك، وحرّك ذراعيك بسرعة',
+    },
+  },
+  air_squat: {
+    name: { en: 'Air Squat', ml: 'എയർ സ്ക്വാറ്റ്', ar: 'القرفصاء' },
+    cue: {
+      en: 'Hips back, chest up, knees track toes',
+      ml: 'ഇടുപ്പ് പിന്നോട്ട്, നെഞ്ച് നിവർന്ന്, മുട്ട് കാൽവിരലിന്റെ ദിശയിൽ',
+      ar: 'ادفع وركيك للخلف، وأبقِ صدرك مرفوعًا، والركبتان باتجاه أصابع القدم',
+    },
+  },
+  push_up: {
+    name: { en: 'Push-Up', ml: 'പുഷ്-അപ്', ar: 'تمرين الضغط' },
+    cue: {
+      en: 'Straight body line, elbows at 45 degrees',
+      ml: 'ശരീരം നേരെ, കൈമുട്ട് 45 ഡിഗ്രിയിൽ',
+      ar: 'جسم مستقيم، والمرفقان بزاوية 45 درجة',
+    },
+  },
+  mountain_climbers: {
+    name: { en: 'Mountain Climbers', ml: 'മൗണ്ടൻ ക്ലൈംബേഴ്സ്', ar: 'متسلق الجبال' },
+    cue: {
+      en: 'Hands planted, drive knees fast',
+      ml: 'കൈകൾ ഉറപ്പിച്ച്, കാൽമുട്ടുകൾ വേഗത്തിൽ',
+      ar: 'ثبّت يديك، واسحب ركبتيك بسرعة',
+    },
+  },
+  reverse_lunge: {
+    name: { en: 'Reverse Lunge', ml: 'റിവേഴ്സ് ലഞ്ച്', ar: 'الطعنة الخلفية' },
+    cue: {
+      en: 'Step back, lower until both knees bend',
+      ml: 'ഒരു കാൽ പിന്നോട്ട്, ഇരു മുട്ടുകളും വളയുന്നതുവരെ താഴൂ',
+      ar: 'خطوة للخلف، وانزل حتى تنحني الركبتان',
+    },
+  },
+  plank: {
+    name: { en: 'Plank', ml: 'പ്ലാങ്ക്', ar: 'البلانك' },
+    cue: {
+      en: 'Elbows under shoulders, squeeze core',
+      ml: 'കൈമുട്ട് തോളിനു താഴെ, വയർ മുറുക്കൂ',
+      ar: 'المرفقان تحت الكتفين، وشدّ عضلات البطن',
+    },
+  },
+  kegel: {
+    name: { en: 'Kegel Hold', ml: 'കീഗൽ ഹോൾഡ്', ar: 'تمرين كيغل' },
+    cue: {
+      en: 'Squeeze the pelvic floor as if stopping urine, hold 5 seconds, release. Keep breathing',
+      ml: 'മൂത്രം പിടിച്ചുനിർത്തുന്നതുപോലെ പേശി മുറുക്കി 5 സെക്കൻഡ് പിടിക്കൂ, പിന്നെ വിടൂ. ശ്വാസം അടക്കരുത്',
+      ar: 'اشدّ عضلات قاع الحوض كأنك تحبس البول، وامسك 5 ثوانٍ ثم أرخِ. لا تحبس أنفاسك',
+    },
+  },
+  cat_cow: {
+    name: { en: 'Cat-Cow', ml: 'ക്യാറ്റ്-കൗ', ar: 'القط والبقرة' },
+    cue: {
+      en: 'Arch the back up, then drop the belly and lift the chest slowly',
+      ml: 'പുറം ഉയർത്തി, പിന്നെ വയർ താഴ്ത്തി നെഞ്ച് ഉയർത്തൂ, സാവധാനം',
+      ar: 'ارفع ظهرك للأعلى، ثم أنزل بطنك وارفع صدرك ببطء',
+    },
+  },
+  leg_swing: {
+    name: { en: 'Standing Leg Swing', ml: 'ലെഗ് സ്വിങ്', ar: 'تأرجح الساق' },
+    cue: {
+      en: 'Hold a wall and swing one leg forward and back gently',
+      ml: 'ചുവരിൽ പിടിച്ച്, ഒരു കാൽ മുന്നോട്ടും പിന്നോട്ടും മെല്ലെ ആട്ടൂ',
+      ar: 'امسك الحائط وأرجح ساقًا للأمام والخلف بلطف',
+    },
+  },
+  arm_circles: {
+    name: { en: 'Arm Circles', ml: 'കൈ വൃത്തങ്ങൾ', ar: 'دوائر الذراعين' },
+    cue: {
+      en: 'Arms out wide, small circles, then big circles',
+      ml: 'കൈകൾ വിടർത്തി ചെറുതും വലുതുമായ വൃത്തങ്ങൾ',
+      ar: 'افرد ذراعيك، وارسم دوائر صغيرة ثم كبيرة',
+    },
+  },
+  dead_bug: {
+    name: { en: 'Dead Bug', ml: 'ഡെഡ് ബഗ്', ar: 'الحشرة الميتة' },
+    cue: {
+      en: 'Keep lower back flat, extend the opposite arm and leg slowly',
+      ml: 'പുറം നിലത്ത് അമർത്തി, എതിർ കൈയും കാലും സാവധാനം നീട്ടൂ',
+      ar: 'ثبّت أسفل ظهرك على الأرض، ومُدّ الذراع والساق المتقابلتين ببطء',
+    },
+  },
+  crunch: {
+    name: { en: 'Crunch', ml: 'ക്രഞ്ച്', ar: 'الكرانش' },
+    cue: {
+      en: 'Lift the shoulders off the floor, do not pull the neck',
+      ml: 'തോളുകൾ നിലത്തുനിന്ന് ഉയർത്തൂ, കഴുത്ത് വലിക്കരുത്',
+      ar: 'ارفع كتفيك عن الأرض، ولا تشد رقبتك',
+    },
+  },
+  leg_raise: {
+    name: { en: 'Leg Raise', ml: 'ലെഗ് റൈസ്', ar: 'رفع الساقين' },
+    cue: {
+      en: 'Legs straight, raise slowly, lower without touching the floor',
+      ml: 'കാലുകൾ നേരെ, സാവധാനം ഉയർത്തി, നിലം തൊടാതെ താഴ്ത്തൂ',
+      ar: 'ساقان مستقيمتان، ارفعهما ببطء وأنزلهما دون لمس الأرض',
+    },
+  },
+  glute_bridge: {
+    name: { en: 'Glute Bridge', ml: 'ഗ്ലൂട്ട് ബ്രിഡ്ജ്', ar: 'جسر الأرداف' },
+    cue: {
+      en: 'Push through the heels, squeeze the glutes at the top',
+      ml: 'കുതികാലിൽ അമർത്തി ഇടുപ്പ് ഉയർത്തൂ, മുകളിൽ ഗ്ലൂട്ട്സ് മുറുക്കൂ',
+      ar: 'ادفع بكعبيك وارفع وركيك، واشدّ الأرداف في الأعلى',
+    },
+  },
+  donkey_kick: {
+    name: { en: 'Donkey Kick', ml: 'ഡോങ്കി കിക്ക്', ar: 'ركلة الحمار' },
+    cue: {
+      en: 'Kick one leg back and up, keep the hips level',
+      ml: 'ഒരു കാൽ പിന്നോട്ടും മുകളിലേക്കും, ഇടുപ്പ് നിരപ്പിൽ',
+      ar: 'ارفع ساقًا للخلف وللأعلى، وأبقِ الوركين مستويين',
+    },
+  },
+  superman: {
+    name: { en: 'Superman', ml: 'സൂപ്പർമാൻ', ar: 'سوبرمان' },
+    cue: {
+      en: 'Lie face down, lift arms and legs together',
+      ml: 'കമിഴ്ന്ന് കിടന്ന്, കൈകളും കാലുകളും ഒരുമിച്ച് ഉയർത്തൂ',
+      ar: 'استلقِ على بطنك، وارفع الذراعين والساقين معًا',
+    },
+  },
+  bird_dog: {
+    name: { en: 'Bird Dog', ml: 'ബേർഡ് ഡോഗ്', ar: 'كلب الطيور' },
+    cue: {
+      en: 'Extend the opposite arm and leg, hold steady',
+      ml: 'എതിർ കൈയും കാലും നീട്ടി, സ്ഥിരമായി പിടിക്കൂ',
+      ar: 'مُدّ الذراع والساق المتقابلتين واثبت',
+    },
+  },
+  rest: {
+    name: { en: 'Rest', ml: 'വിശ്രമം', ar: 'راحة' },
+    cue: {
+      en: 'Breathe. Shake out the arms',
+      ml: 'ശ്വാസം എടുക്കൂ, കൈകൾ കുടഞ്ഞ് അയക്കൂ',
+      ar: 'تنفّس، وأرخِ ذراعيك',
+    },
+  },
+};
+
+// Name or cue in the chosen language, falling back to English.
+function exName(id, lang) {
+  const e = EXERCISES[id] ?? EXERCISES.rest;
+  return e.name[lang] ?? e.name.en;
+}
+
+function exCue(id, lang) {
+  const e = EXERCISES[id] ?? EXERCISES.rest;
+  return e.cue[lang] ?? e.cue.en;
+}
+
+
+// ---- src/data/workouts.js ----
+// Workout plans. Gym workouts (sets/reps/weight) come in Phase 3.
+const WORKOUTS = [
+  {
+    id: 'home-full-body',
+    name: { en: 'Home Full Body', ml: 'വീട്ടിലെ ഫുൾ ബോഡി', ar: 'تمرين الجسم كامل في المنزل' },
+    mode: 'home',
+    warmup: [
+      { exercise: 'jumping_jacks', seconds: 30 },
+      { exercise: 'high_knees', seconds: 30 },
+    ],
+    circuit: {
+      rounds: 3,
+      restBetweenExercises: 10,
+      restBetweenRounds: 60,
+      exercises: [
+        { exercise: 'air_squat', seconds: 40 },
+        { exercise: 'push_up', seconds: 30 },
+        { exercise: 'mountain_climbers', seconds: 30 },
+        { exercise: 'reverse_lunge', seconds: 40 },
+      ],
+    },
+    cooldown: [{ exercise: 'plank', seconds: 30 }],
+  },
+  {
+    id: 'home-quick-hiit',
+    name: { en: 'Quick HIIT (15 min)', ml: 'വേഗത്തിലുള്ള HIIT (15 മിനിറ്റ്)', ar: 'HIIT سريع (15 دقيقة)' },
+    mode: 'home',
+    warmup: [{ exercise: 'jumping_jacks', seconds: 30 }],
+    circuit: {
+      rounds: 2,
+      restBetweenExercises: 10,
+      restBetweenRounds: 45,
+      exercises: [
+        { exercise: 'mountain_climbers', seconds: 40 },
+        { exercise: 'air_squat', seconds: 40 },
+        { exercise: 'push_up', seconds: 40 },
+        { exercise: 'high_knees', seconds: 40 },
+      ],
+    },
+    cooldown: [{ exercise: 'plank', seconds: 20 }],
+  },
+  {
+    id: 'kegel-mobility',
+    name: { en: 'Kegel & Mobility', ml: 'കീഗൽ & മൊബിലിറ്റി', ar: 'كيغل والمرونة' },
+    mode: 'home',
+    warmup: [
+      { exercise: 'arm_circles', seconds: 30 },
+      { exercise: 'leg_swing', seconds: 30 },
+    ],
+    circuit: {
+      rounds: 2,
+      restBetweenExercises: 15,
+      restBetweenRounds: 30,
+      exercises: [
+        { exercise: 'cat_cow', seconds: 40 },
+        { exercise: 'kegel', seconds: 30 },
+        { exercise: 'glute_bridge', seconds: 40 },
+        { exercise: 'superman', seconds: 30 },
+      ],
+    },
+    cooldown: [{ exercise: 'rest', seconds: 30 }],
+  },
+  {
+    id: 'core-strength',
+    name: { en: 'Core & Belly Strength', ml: 'കോർ & വയർ സ്ട്രെങ്ത്ത്', ar: 'قوة الجذع والبطن' },
+    mode: 'home',
+    warmup: [{ exercise: 'high_knees', seconds: 30 }],
+    circuit: {
+      rounds: 3,
+      restBetweenExercises: 15,
+      restBetweenRounds: 45,
+      exercises: [
+        { exercise: 'crunch', seconds: 40 },
+        { exercise: 'dead_bug', seconds: 40 },
+        { exercise: 'leg_raise', seconds: 40 },
+        { exercise: 'bird_dog', seconds: 40 },
+        { exercise: 'plank', seconds: 30 },
+      ],
+    },
+    cooldown: [{ exercise: 'rest', seconds: 30 }],
+  },
+  {
+    id: 'glutes-back',
+    name: { en: 'Glutes & Back', ml: 'ഗ്ലൂട്ട്സും ബാക്കും', ar: 'الأرداف والظهر' },
+    mode: 'home',
+    warmup: [
+      { exercise: 'leg_swing', seconds: 30 },
+      { exercise: 'cat_cow', seconds: 30 },
+    ],
+    circuit: {
+      rounds: 3,
+      restBetweenExercises: 15,
+      restBetweenRounds: 60,
+      exercises: [
+        { exercise: 'glute_bridge', seconds: 40 },
+        { exercise: 'donkey_kick', seconds: 40 },
+        { exercise: 'superman', seconds: 40 },
+        { exercise: 'reverse_lunge', seconds: 40 },
+      ],
+    },
+    cooldown: [{ exercise: 'rest', seconds: 30 }],
+  },
+  {
+    id: 'full-strength',
+    name: { en: 'Full Body Strength', ml: 'ഫുൾ ബോഡി സ്ട്രെങ്ത്ത്', ar: 'قوة الجسم كامل' },
+    mode: 'home',
+    warmup: [{ exercise: 'jumping_jacks', seconds: 30 }],
+    circuit: {
+      rounds: 3,
+      restBetweenExercises: 15,
+      restBetweenRounds: 60,
+      exercises: [
+        { exercise: 'air_squat', seconds: 40 },
+        { exercise: 'push_up', seconds: 30 },
+        { exercise: 'glute_bridge', seconds: 40 },
+        { exercise: 'mountain_climbers', seconds: 30 },
+        { exercise: 'plank', seconds: 30 },
+      ],
+    },
+    cooldown: [{ exercise: 'rest', seconds: 30 }],
+  },
+];
+
+
+// ---- src/i18n.js ----
+// UI text in three languages. Add keys here; every language needs the same keys.
+const LANGS = [
+  { code: 'ml', label: 'മലയാളം' },
+  { code: 'en', label: 'English' },
+  { code: 'ar', label: 'العربية' },
+];
+
+// Text direction and speech voice per language.
+const DIR = { ml: 'ltr', en: 'ltr', ar: 'rtl' };
+const SPEECH_TAG = { ml: 'ml-IN', en: 'en-US', ar: 'ar-SA' };
+
+const STRINGS = {
+  ml: {
+    chooseWorkout: 'വർക്കൗട്ട് തിരഞ്ഞെടുക്കൂ',
+    home: 'വീട്',
+    gym: 'ജിം',
+    warmup: 'വാം-അപ്',
+    work: 'വ്യായാമം',
+    rest: 'വിശ്രമം',
+    cooldown: 'കൂൾ-ഡൗൺ',
+    round: 'റൗണ്ട്',
+    elapsed: 'ചെലവഴിച്ചത്',
+    left: 'ബാക്കി',
+    upNext: 'അടുത്തത്',
+    done: 'വർക്കൗട്ട് പൂർത്തിയായി! 💪',
+    figureFallback: '3D ആനിമേഷൻ ഈ ഉപകരണത്തിൽ ലഭ്യമല്ല',
+    restSpeech: (name) => `വിശ്രമം. അടുത്തത്: ${name}`,
+    doneSpeech: 'വർക്കൗട്ട് പൂർത്തിയായി, നന്നായി!',
+    steps: 'ഘട്ടങ്ങൾ',
+  },
+  en: {
+    chooseWorkout: 'Choose a workout',
+    home: 'HOME',
+    gym: 'GYM',
+    warmup: 'Warm-up',
+    work: 'WORK',
+    rest: 'Rest',
+    cooldown: 'Cool-down',
+    round: 'Round',
+    elapsed: 'ELAPSED',
+    left: 'LEFT',
+    upNext: 'UP NEXT',
+    done: 'Workout complete! 💪',
+    figureFallback: '3D animation is not available on this device',
+    restSpeech: (name) => `Rest. Next: ${name}`,
+    doneSpeech: 'Workout complete. Well done!',
+    steps: 'steps',
+  },
+  ar: {
+    chooseWorkout: 'اختر تمرينك',
+    home: 'منزل',
+    gym: 'جيم',
+    warmup: 'الإحماء',
+    work: 'تمرين',
+    rest: 'راحة',
+    cooldown: 'تهدئة',
+    round: 'الجولة',
+    elapsed: 'المنقضي',
+    left: 'المتبقي',
+    upNext: 'التالي',
+    done: 'اكتمل التمرين! 💪',
+    figureFallback: 'الرسوم ثلاثية الأبعاد غير متاحة على هذا الجهاز',
+    restSpeech: (name) => `راحة. التالي: ${name}`,
+    doneSpeech: 'اكتمل التمرين، أحسنت!',
+    steps: 'خطوات',
+  },
+};
+
+
+// ---- src/sound.js ----
+// Sound helpers. Browsers (especially iOS) only allow audio after a tap,
+// so call unlockAudio() from a click handler first.
+
+let audio = null;
+
+function unlockAudio() {
+  if (!audio) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audio = new AudioCtx();
+  }
+  if (audio.state === 'suspended') audio.resume();
+}
+
+// Short tone. freq in Hz, ms = length.
+function beep(freq = 880, ms = 220, volume = 0.3) {
+  if (!audio || audio.state !== 'running') return;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const end = audio.currentTime + ms / 1000;
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, end);
+  osc.connect(gain).connect(audio.destination);
+  osc.start();
+  osc.stop(end);
+}
+
+// Spoken cue. tag is a BCP-47 language tag such as 'en-US', 'ml-IN' or 'ar-SA'.
+// A device without a voice for that language stays silent rather than reading it wrong.
+function speak(text, enabled, tag = 'en-US') {
+  if (!enabled || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = tag;
+  u.rate = 1.05;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+
+// ---- src/components/Figure2D.jsx ----
+
+
+
+// Side-view stick figure (SVG). Works on any device, used when 3D is not available.
+const SCALE = 120; // pixels per figure unit
+const ACCENT = '#f5b83d';
+const DARK = '#3a332b';
+
+const screenX = (p) => 150 + (p[1] - 0.1) * SCALE;
+const screenY = (p) => 230 - p[0] * SCALE;
+
+function seg(a, b, width, color, opacity = 1) {
+  return (
+    `<line x1="${screenX(a).toFixed(1)}" y1="${screenY(a).toFixed(1)}" ` +
+    `x2="${screenX(b).toFixed(1)}" y2="${screenY(b).toFixed(1)}" ` +
+    `stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`
+  );
+}
+
+function dot(p, r, color) {
+  return `<circle cx="${screenX(p).toFixed(1)}" cy="${screenY(p).toFixed(1)}" r="${r}" fill="${color}"/>`;
+}
+
+function drawFigure(j) {
+  return [
+    // far side (right) first, so the near side draws on top
+    seg(j.hip, j.kneeR, 14, ACCENT, 0.55),
+    seg(j.kneeR, j.ankleR, 14, ACCENT, 0.55),
+    seg(j.neck, j.elbowR, 11, ACCENT, 0.55),
+    seg(j.elbowR, j.handR, 11, ACCENT, 0.55),
+    // torso and head
+    seg(j.hip, j.neck, 30, ACCENT),
+    dot(j.head, 16, ACCENT),
+    // near side (left)
+    seg(j.hip, j.kneeL, 14, ACCENT),
+    seg(j.kneeL, j.ankleL, 14, ACCENT),
+    seg(j.neck, j.elbowL, 11, ACCENT),
+    seg(j.elbowL, j.handL, 11, ACCENT),
+    dot(j.hip, 7, DARK),
+    dot(j.kneeL, 6, DARK),
+    dot(j.elbowL, 5, DARK),
+  ].join('');
+}
+
+function Figure2D({ exercises, cycleSeconds = 0, height = 260, note = '' }) {
+  const gRef = useRef(null);
+  const propsRef = useRef({ exercises, cycleSeconds });
+  propsRef.current = { exercises, cycleSeconds };
+
+  useEffect(() => {
+    const t0 = performance.now();
+    let frame;
+    const loop = (now) => {
+      const t = (now - t0) / 1000;
+      const { exercises: list, cycleSeconds: cycle } = propsRef.current;
+      const ids = list && list.length ? list : ['rest'];
+      const id = ids.length > 1 && cycle > 0 ? ids[Math.floor(t / cycle) % ids.length] : ids[0];
+      const pose = poseFor(id, t / (PERIOD[id] ?? 2));
+      if (gRef.current) gRef.current.innerHTML = drawFigure(skeleton(pose));
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div className="figure figure-2d" style={{ height, position: 'relative' }}>
+      <svg viewBox="0 0 300 260" preserveAspectRatio="xMidYMax meet" width="100%" height="100%">
+        <line x1="20" y1="230" x2="280" y2="230" stroke="#2b2722" strokeWidth="4" strokeLinecap="round" />
+        <g ref={gRef} />
+      </svg>
+      {note && <div className="figure-note">{note}</div>}
+    </div>
+  );
+}
+
+
+// ---- src/components/Figure3D.jsx ----
+
+
+
+
+const BODY_COLOR = 0xf5b83d;
+const JOINT_COLOR = 0x3a332b;
+
+// Builds a simple mannequin: torso, head, two arms, two legs, each limb on a pivot.
+// Units are roughly metres for a ~1.9 tall figure. Figure faces +z.
+function buildRig() {
+  const body = new THREE.MeshStandardMaterial({ color: BODY_COLOR, roughness: 0.45, metalness: 0.05 });
+  const joint = new THREE.MeshStandardMaterial({ color: JOINT_COLOR, roughness: 0.6 });
+  const capsule = (r, len) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 12), body);
+  const ball = (r) => new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), joint);
+
+  const root = new THREE.Group(); // hips
+  const torso = new THREE.Group(); // leans forward
+  root.add(torso);
+
+  const chest = capsule(0.14, 0.42);
+  chest.position.y = 0.3;
+  torso.add(chest);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 16), body);
+  head.position.y = 0.82;
+  torso.add(head);
+
+  const legs = {};
+  const arms = {};
+  for (const [key, side] of [['L', -1], ['R', 1]]) {
+    // Leg: hip pivot -> thigh (0.42) -> knee pivot -> shin (0.42)
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.11, 0, 0);
+    root.add(hip);
+    const thigh = capsule(0.085, 0.25);
+    thigh.position.y = -0.21;
+    hip.add(thigh);
+    hip.add(ball(0.08));
+    const knee = new THREE.Group();
+    knee.position.y = -0.42;
+    hip.add(knee);
+    const shin = capsule(0.075, 0.27);
+    shin.position.y = -0.21;
+    knee.add(shin);
+    knee.add(ball(0.07));
+    legs[key] = { side, hip, knee };
+
+    // Arm: shoulder pivot -> upper arm (0.30) -> elbow pivot -> forearm (0.28)
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.19, 0.55, 0);
+    torso.add(shoulder);
+    const upper = capsule(0.055, 0.19);
+    upper.position.y = -0.15;
+    shoulder.add(upper);
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.3;
+    shoulder.add(elbow);
+    const fore = capsule(0.05, 0.17);
+    fore.position.y = -0.14;
+    elbow.add(fore);
+    elbow.add(ball(0.06));
+    arms[key] = { side, shoulder, elbow };
+  }
+
+  return { root, torso, legs, arms };
+}
+
+// Sets every joint from a pose. Signs follow the conventions in engine/poses.js.
+function applyPose(rig, pose) {
+  rig.root.rotation.set(pose.rootRot, 0, 0);
+  rig.torso.rotation.set(pose.lean, 0, 0);
+  for (const key of ['L', 'R']) {
+    const { side, hip, knee } = rig.legs[key];
+    hip.rotation.set(-pose[`hip${key}`], 0, side * pose[`hipAb${key}`]);
+    knee.rotation.set(pose[`knee${key}`], 0, 0);
+
+    const { shoulder, elbow } = rig.arms[key];
+    shoulder.rotation.set(-pose[`sh${key}`], 0, side * pose[`ab${key}`]);
+    elbow.rotation.set(-pose[`el${key}`], 0, 0);
+  }
+}
+
+// Lowers or raises the whole figure so the lowest hand or foot touches the floor.
+function ground(rig, lift) {
+  rig.root.position.y = 0;
+  rig.root.updateMatrixWorld(true);
+  let lowest = Infinity;
+  const tips = [
+    [rig.legs.L.knee, -0.495],
+    [rig.legs.R.knee, -0.495],
+    [rig.arms.L.elbow, -0.33],
+    [rig.arms.R.elbow, -0.33],
+  ];
+  for (const [obj, y] of tips) {
+    const p = obj.localToWorld(new THREE.Vector3(0, y, 0));
+    lowest = Math.min(lowest, p.y);
+  }
+  rig.root.position.y = -lowest + lift;
+}
+
+// Animated 3D figure. Pass one exercise, or a list that it cycles through.
+function Figure3D({ exercises, cycleSeconds = 0, height = 260, fallback = '' }) {
+  const mountRef = useRef(null);
+  const propsRef = useRef({ exercises, cycleSeconds });
+  propsRef.current = { exercises, cycleSeconds };
+  const [failed, setFailed] = useState(null); // holds the reason 3D did not start
+
+  useEffect(() => {
+    const el = mountRef.current;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (err) {
+      // No WebGL on this device or viewer: show a text fallback instead of breaking the page.
+      console.warn('3D not available', err);
+      setFailed(String(err?.message || err));
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.style.display = 'block';
+    el.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+    camera.position.set(2.4, 1.5, 3.6); // three-quarter view: shows the side and front
+    camera.lookAt(0, 0.85, 0);
+
+    scene.add(new THREE.HemisphereLight(0xfff4e0, 0x1a1408, 1.6));
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    key.position.set(2, 4, 3);
+    scene.add(key);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(1.1, 48),
+      new THREE.MeshBasicMaterial({ color: 0x2b2722, transparent: true, opacity: 0.6 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const rig = buildRig();
+    scene.add(rig.root);
+
+    const resize = () => {
+      const w = el.clientWidth || 300;
+      renderer.setSize(w, height, false);
+      renderer.domElement.style.width = '100%';
+      renderer.domElement.style.height = `${height}px`;
+      camera.aspect = w / height;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(el);
+
+    const t0 = performance.now();
+    let frame;
+    const loop = (now) => {
+      const t = (now - t0) / 1000;
+      const { exercises: list, cycleSeconds: cycle } = propsRef.current;
+      const ids = list && list.length ? list : ['rest'];
+      const id = ids.length > 1 && cycle > 0 ? ids[Math.floor(t / cycle) % ids.length] : ids[0];
+      const phase = t / (PERIOD[id] ?? 2);
+      const pose = poseFor(id, phase);
+      applyPose(rig, pose);
+      ground(rig, pose.lift);
+      renderer.render(scene, camera);
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      el.removeChild(renderer.domElement);
+    };
+  }, [height]);
+
+  // No WebGL here: show the same exercises as a 2D stick figure instead.
+  if (failed) {
+    return <Figure2D exercises={exercises} cycleSeconds={cycleSeconds} height={height} note={`3D: ${failed}`} />;
+  }
+
+  return <div ref={mountRef} className="figure" style={{ height }} />;
+}
+
+
+// ---- src/App.jsx ----
+
+
+
+
+
+
+
+const fmt = (sec) => {
+  const s = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+// Unique exercise ids in the order they appear in a workout.
+function exercisesOf(workout) {
+  const ids = [
+    ...(workout.warmup ?? []).map((i) => i.exercise),
+    ...(workout.circuit?.exercises ?? []).map((i) => i.exercise),
+    ...(workout.cooldown ?? []).map((i) => i.exercise),
+  ];
+  return [...new Set(ids)];
+}
+
+// Shows the error on screen instead of a blank page.
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="app-error">
+          <strong>Error / پیش آمد خطا</strong>
+          <pre>{String(this.state.error?.stack || this.state.error)}</pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function App() {
+  const [lang, setLang] = useState('ml');
+  const [workout, setWorkout] = useState(null);
+
+  // Language sets text direction for the whole page (Arabic reads right to left).
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = DIR[lang];
+  }, [lang]);
+
+  return workout ? (
+    <Session workout={workout} lang={lang} onExit={() => setWorkout(null)} />
+  ) : (
+    <Home lang={lang} onLang={setLang} onPick={setWorkout} />
+  );
+}
+
+function LangSwitch({ lang, onLang }) {
+  return (
+    <div className="lang-switch">
+      {LANGS.map((l) => (
+        <button
+          key={l.code}
+          className={l.code === lang ? 'active' : ''}
+          onClick={() => onLang(l.code)}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Home({ lang, onLang, onPick }) {
+  const t = STRINGS[lang];
+  return (
+    <main className="home">
+      <p className="creator">Created by Shabee</p>
+      <header className="home-top">
+        <h1>Workout with Shabee</h1>
+        <LangSwitch lang={lang} onLang={onLang} />
+      </header>
+      <p className="muted">{t.chooseWorkout}</p>
+      <ul className="workout-list">
+        {WORKOUTS.map((w) => {
+          const steps = buildTimeline(w);
+          const ids = exercisesOf(w);
+          return (
+            <li key={w.id}>
+              <button className="workout-card" onClick={() => onPick(w)}>
+                <Figure3D
+                  exercises={ids}
+                  cycleSeconds={2.5}
+                  height={170}
+                  fallback={t.figureFallback}
+                />
+                <span className="card-body">
+                  <span className="tag">{w.mode === 'home' ? t.home : t.gym}</span>
+                  <span className="workout-name">{w.name[lang] ?? w.name.en}</span>
+                  <span className="muted">
+                    {fmt(totalSeconds(steps))} · {ids.map((id) => exName(id, lang)).join(' · ')}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  );
+}
+
+// Announce a step: a beep, then the spoken cue in the chosen language.
+function announce(step, voiceOn, lang) {
+  const t = STRINGS[lang];
+  const tag = SPEECH_TAG[lang];
+  if (step.kind === 'rest') {
+    beep(440, 300);
+    speak(t.restSpeech(exName(step.nextExercise, lang)), voiceOn, tag);
+  } else {
+    beep(880, 300);
+    speak(`${exName(step.exercise, lang)}. ${exCue(step.exercise, lang)}`, voiceOn, tag);
+  }
+}
+
+function Session({ workout, lang, onExit }) {
+  const t = STRINGS[lang];
+  const steps = useMemo(() => buildTimeline(workout), [workout]);
+  const total = useMemo(() => totalSeconds(steps), [steps]);
+  const [session, setSession] = useState(() => createSession(steps));
+  const [voice, setVoice] = useState(true);
+
+  // The clock and the timer callbacks read the latest state through refs,
+  // so the interval never works on a stale copy.
+  const sessionRef = useRef(session);
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const lastTick = useRef(null);
+
+  // Apply a new state and handle the sound for the change.
+  const commit = (prev, n) => {
+    sessionRef.current = n;
+    setSession(n);
+    if (n === prev) return;
+    if (n.status === 'done' && prev.status !== 'done') {
+      beep(660, 180);
+      speak(STRINGS[langRef.current].doneSpeech, voiceRef.current, SPEECH_TAG[langRef.current]);
+    } else if (n.status !== 'done' && (n.index !== prev.index || (prev.status !== 'running' && n.status === 'running'))) {
+      announce(n.steps[n.index], voiceRef.current, langRef.current);
+    }
+  };
+
+  const update = (fn) => {
+    const prev = sessionRef.current;
+    commit(prev, fn(prev));
+  };
+
+  // Clock: advance by real elapsed time, so the timer stays accurate.
+  useEffect(() => {
+    if (session.status !== 'running') {
+      lastTick.current = null;
+      return;
+    }
+    const id = setInterval(() => {
+      const now = performance.now();
+      const dt = lastTick.current == null ? 0 : (now - lastTick.current) / 1000;
+      lastTick.current = now;
+      const prev = sessionRef.current;
+      const n = tick(prev, dt);
+      if (n === prev) return;
+      // Countdown beeps for the last three seconds of a step.
+      if (n.status === 'running' && n.index === prev.index) {
+        const c = Math.ceil(n.remaining);
+        if (c >= 1 && c <= 3 && c !== Math.ceil(prev.remaining)) beep(990, 120);
+      }
+      commit(prev, n);
+    }, 250);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.status]);
+
+  // Keep the screen on while running (where supported).
+  useEffect(() => {
+    if (session.status !== 'running' || !('wakeLock' in navigator)) return;
+    let lock;
+    navigator.wakeLock.request('screen').then((l) => (lock = l)).catch(() => {});
+    return () => lock?.release();
+  }, [session.status]);
+
+  const current = steps[session.index];
+  if (!current) return null;
+
+  const isRest = current.kind === 'rest';
+  const exId = isRest ? 'rest' : current.exercise;
+  const shownId = isRest ? current.nextExercise : current.exercise;
+  const elapsed = Math.min(session.elapsed, total);
+  const upcoming = steps.slice(session.index + 1, session.index + 4);
+  const progress = 1 - session.remaining / current.seconds;
+  const kindLabel = { warmup: t.warmup, work: t.work, rest: t.rest, cooldown: t.cooldown }[current.kind];
+
+  const onPlay = () => {
+    unlockAudio(); // must run inside a tap for iOS/Android to allow sound
+    update((s) => {
+      if (s.status === 'done') return createSession(steps);
+      return toggle(s);
+    });
+  };
+
+  return (
+    <main className={`session ${isRest ? 'is-rest' : ''}`}>
+      <header className="session-top">
+        <button className="ghost" onClick={onExit}>✕</button>
+        <div className="session-title">
+          <strong>{workout.name[lang] ?? workout.name.en}</strong>
+          <span className="muted">
+            {current.kind === 'work' && `${t.round} ${current.round}/${current.rounds} · ${current.index}/${current.count}`}
+            {current.kind === 'rest' && `${t.round} ${current.round}/${current.rounds} · ${t.rest}`}
+            {(current.kind === 'warmup' || current.kind === 'cooldown') && kindLabel}
+          </span>
+        </div>
+        <div className="clock">
+          <span>{t.elapsed} {fmt(elapsed)}</span>
+          <span>{t.left} {fmt(total - elapsed)}</span>
+        </div>
+      </header>
+
+      <div className="progress-bar"><div style={{ width: `${(elapsed / total) * 100}%` }} /></div>
+
+      <section className="stage">
+        <Figure3D exercises={[exId]} height={280} fallback={t.figureFallback} />
+        <div className="timer-block">
+          <div className="ring" style={{ '--p': Math.min(1, Math.max(0, progress)) }}>
+            <span className="big">{fmt(session.remaining)}</span>
+            <span className="muted">{kindLabel}</span>
+          </div>
+          <h2>{exName(shownId, lang)}</h2>
+          <p className="cue">{exCue(shownId, lang)}</p>
+        </div>
+      </section>
+
+      {upcoming.length > 0 && (
+        <section className="up-next">
+          <span className="muted">{t.upNext}</span>
+          {upcoming.map((s, i) => (
+            <span key={session.index + 1 + i} className="chip">
+              {exName(s.kind === 'rest' ? s.nextExercise : s.exercise, lang)}
+              {s.kind !== 'rest' && ` · ${fmt(s.seconds)}`}
+            </span>
+          ))}
+        </section>
+      )}
+
+      <footer className="controls">
+        <button className="ghost" onClick={() => setVoice((v) => !v)}>{voice ? '🔊' : '🔇'}</button>
+        <button className="ghost" onClick={() => update((s) => prev(s))}>⏮</button>
+        <button className="play" onClick={onPlay}>
+          {session.status === 'running' ? '⏸' : session.status === 'done' ? '↺' : '▶'}
+        </button>
+        <button className="ghost" onClick={() => update((s) => next(s))}>⏭</button>
+      </footer>
+
+      {session.status === 'done' && <p className="done">{t.done}</p>}
+    </main>
+  );
+}
+
+
+// ---- src/main.jsx ----
+
+
+
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  </StrictMode>
+);
+
+</script>
+</body>
+</html>
