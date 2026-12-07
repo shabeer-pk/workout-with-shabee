@@ -103,7 +103,13 @@ function ground(rig, lift) {
 // Resolves to { root, bones, rest, base } or rejects if the file or loader fails.
 async function loadHuman(url) {
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  const gltf = await new GLTFLoader().loadAsync(url);
+  const { DRACOLoader } = await import('three/examples/jsm/loaders/DRACOLoader.js');
+  // The model is Draco-compressed, so the decoder is needed to read the mesh.
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/libs/draco/gltf/');
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+  const gltf = await loader.loadAsync(url);
   const root = gltf.scene;
   const bones = {};
   const rest = {};
