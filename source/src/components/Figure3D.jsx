@@ -99,6 +99,90 @@ function ground(rig, lift) {
   rig.root.position.y = -lowest + lift;
 }
 
+// Loads a rigged realistic character (GLB, Mixamo skeleton) from the site's models folder.
+// Resolves to { root, bones, rest, base } or rejects if the file or loader fails.
+async function loadHuman(url) {
+  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+  const gltf = await new GLTFLoader().loadAsync(url);
+  const root = gltf.scene;
+  const bones = {};
+  const rest = {};
+  root.traverse((o) => {
+    o.frustumCulled = false;
+    if (o.isBone) {
+      const name = o.name.replace(/^mixamorig\d*[_:]?/, '');
+      bones[name] = o;
+      rest[name] = o.quaternion.clone();
+    }
+  });
+  // Scale so the figure is about 1.85 tall, then stand it on the floor.
+  const h = new THREE.Box3().setFromObject(root);
+  root.scale.setScalar(1.85 / (h.max.y - h.min.y));
+  root.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(root);
+  root.position.y -= b.min.y;
+  root.updateMatrixWorld(true);
+  return { root, bones, rest, base: root.position.y };
+}
+
+const DOWN = new THREE.Vector3(0, -1, 0);
+const euler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
+
+// Turns a bone so that its child points along target (world direction).
+function aimBone(bone, child, target) {
+  bone.updateWorldMatrix(true, true);
+  const p = bone.getWorldPosition(new THREE.Vector3());
+  const c = child.getWorldPosition(new THREE.Vector3());
+  const cur = c.sub(p).normalize();
+  const dq = new THREE.Quaternion().setFromUnitVectors(cur, target.clone().normalize());
+  const world = bone.getWorldQuaternion(new THREE.Quaternion());
+  const next = dq.multiply(world);
+  const parentQ = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(parentQ.invert().multiply(next));
+  bone.updateWorldMatrix(true, true);
+}
+
+// Poses the loaded character with the same angle conventions as buildRig/applyPose.
+function applyHuman(h, pose) {
+  const B = h.bones;
+  const R = h.rest;
+  h.root.rotation.set(pose.rootRot || 0, 0, 0);
+  h.root.position.y = h.base + (pose.lift || 0);
+  h.root.updateMatrixWorld(true);
+
+  // Spine leans forward from its rest pose.
+  const lean = B.Spine2 || B.Spine1 || B.Spine;
+  if (B.Spine) B.Spine.quaternion.copy(R.Spine).multiply(euler(pose.lean || 0, 0, 0));
+  if (B.Spine1 && B.Spine1 !== lean) B.Spine1.quaternion.copy(R.Spine1);
+  if (B.Spine2 && B.Spine2 !== lean) B.Spine2.quaternion.copy(R.Spine2);
+  h.root.updateMatrixWorld(true);
+
+  const hipsQ = B.Hips.getWorldQuaternion(new THREE.Quaternion());
+  const torsoQ = lean.getWorldQuaternion(new THREE.Quaternion());
+
+  for (const key of ['L', 'R']) {
+    const side = key === 'L' ? -1 : 1;
+    const sideName = key === 'L' ? 'Left' : 'Right';
+
+    // Leg: thigh aimed by hip flex and abduction, shin by the knee bend.
+    const hipRot = euler(-pose[`hip${key}`], 0, side * pose[`hipAb${key}`]);
+    const thighDir = DOWN.clone().applyQuaternion(hipRot).applyQuaternion(hipsQ);
+    aimBone(B[`${sideName}UpLeg`], B[`${sideName}Leg`], thighDir);
+    const kneeRot = euler(pose[`knee${key}`], 0, 0);
+    const thighFrame = hipsQ.clone().multiply(hipRot);
+    const shinDir = DOWN.clone().applyQuaternion(kneeRot).applyQuaternion(thighFrame);
+    aimBone(B[`${sideName}Leg`], B[`${sideName}Foot`], shinDir);
+
+    // Arm: upper arm from shoulder flex and abduction, forearm from elbow bend.
+    const shRot = euler(-pose[`sh${key}`], 0, side * pose[`ab${key}`]);
+    const upperDir = DOWN.clone().applyQuaternion(shRot).applyQuaternion(torsoQ);
+    aimBone(B[`${sideName}Arm`], B[`${sideName}ForeArm`], upperDir);
+    const elRot = euler(-pose[`el${key}`], 0, 0);
+    const foreDir = DOWN.clone().applyQuaternion(elRot).applyQuaternion(shRot).applyQuaternion(torsoQ);
+    aimBone(B[`${sideName}ForeArm`], B[`${sideName}Hand`], foreDir);
+  }
+}
+
 // Animated 3D figure. Pass one exercise, or a list that it cycles through.
 export default function Figure3D({ exercises, cycleSeconds = 0, height = 260, fallback = '' }) {
   const mountRef = useRef(null);
@@ -141,6 +225,18 @@ export default function Figure3D({ exercises, cycleSeconds = 0, height = 260, fa
     const rig = buildRig();
     scene.add(rig.root);
 
+    // Realistic character: used once it loads; the mannequin stays as the fallback.
+    let human = null;
+    let disposed = false;
+    loadHuman('models/woman.glb')
+      .then((h) => {
+        if (disposed) return;
+        human = h;
+        scene.add(h.root);
+        rig.root.visible = false;
+      })
+      .catch((err) => console.warn('Character model not loaded, using mannequin', err));
+
     const resize = () => {
       const w = el.clientWidth || 300;
       renderer.setSize(w, height, false);
@@ -162,14 +258,19 @@ export default function Figure3D({ exercises, cycleSeconds = 0, height = 260, fa
       const id = ids.length > 1 && cycle > 0 ? ids[Math.floor(t / cycle) % ids.length] : ids[0];
       const phase = t / (PERIOD[id] ?? 2);
       const pose = poseFor(id, phase);
-      applyPose(rig, pose);
-      ground(rig, pose.lift);
+      if (human) {
+        applyHuman(human, pose);
+      } else {
+        applyPose(rig, pose);
+        ground(rig, pose.lift);
+      }
       renderer.render(scene, camera);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
       renderer.dispose();
