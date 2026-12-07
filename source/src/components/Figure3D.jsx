@@ -235,7 +235,15 @@ export default function Figure3D({ exercises, cycleSeconds = 0, height = 260, fa
         scene.add(h.root);
         rig.root.visible = false;
       })
-      .catch((err) => console.warn('Character model not loaded, using mannequin', err));
+      .catch((err) => {
+        console.warn('Character model not loaded, using mannequin', err);
+        // Show the reason on screen, since the phone has no console to read.
+        if (disposed) return;
+        const note = document.createElement('div');
+        note.className = 'figure-note';
+        note.textContent = `Model: ${String(err?.message || err).slice(0, 120)}`;
+        el.appendChild(note);
+      });
 
     const resize = () => {
       const w = el.clientWidth || 300;
