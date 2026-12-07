@@ -1182,15 +1182,27 @@ async function loadHuman(url) {
 }
 
 const DOWN = new THREE.Vector3(0, -1, 0);
+// Movement planes: legs swing forward/back (around X); arms raise sideways and overhead (around Z).
+const LEG_AXIS = new THREE.Vector3(1, 0, 0);
+const ARM_AXIS = new THREE.Vector3(0, 0, 1);
 const euler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
 
 // Turns a bone so that its child points along target (world direction).
-function aimBone(bone, child, target) {
+// When the target is straight opposite to the current direction (e.g. arm going from
+// down to overhead), the turn axis is undefined and the limb can flip. In that case the
+// turn is taken around `fallback`, the axis of the real movement plane, so it stays smooth.
+function aimBone(bone, child, target, fallback) {
   bone.updateWorldMatrix(true, true);
   const p = bone.getWorldPosition(new THREE.Vector3());
   const c = child.getWorldPosition(new THREE.Vector3());
   const cur = c.sub(p).normalize();
-  const dq = new THREE.Quaternion().setFromUnitVectors(cur, target.clone().normalize());
+  const want = target.clone().normalize();
+  let dq;
+  if (cur.dot(want) < -0.98) {
+    dq = new THREE.Quaternion().setFromAxisAngle(fallback.clone().normalize(), Math.PI);
+  } else {
+    dq = new THREE.Quaternion().setFromUnitVectors(cur, want);
+  }
   const world = bone.getWorldQuaternion(new THREE.Quaternion());
   const next = dq.multiply(world);
   const parentQ = bone.parent.getWorldQuaternion(new THREE.Quaternion());
@@ -1223,19 +1235,19 @@ function applyHuman(h, pose) {
     // Leg: thigh aimed by hip flex and abduction, shin by the knee bend.
     const hipRot = euler(-pose[`hip${key}`], 0, side * pose[`hipAb${key}`]);
     const thighDir = DOWN.clone().applyQuaternion(hipRot).applyQuaternion(hipsQ);
-    aimBone(B[`${sideName}UpLeg`], B[`${sideName}Leg`], thighDir);
+    aimBone(B[`${sideName}UpLeg`], B[`${sideName}Leg`], thighDir, LEG_AXIS);
     const kneeRot = euler(pose[`knee${key}`], 0, 0);
     const thighFrame = hipsQ.clone().multiply(hipRot);
     const shinDir = DOWN.clone().applyQuaternion(kneeRot).applyQuaternion(thighFrame);
-    aimBone(B[`${sideName}Leg`], B[`${sideName}Foot`], shinDir);
+    aimBone(B[`${sideName}Leg`], B[`${sideName}Foot`], shinDir, LEG_AXIS);
 
     // Arm: upper arm from shoulder flex and abduction, forearm from elbow bend.
     const shRot = euler(-pose[`sh${key}`], 0, side * pose[`ab${key}`]);
     const upperDir = DOWN.clone().applyQuaternion(shRot).applyQuaternion(torsoQ);
-    aimBone(B[`${sideName}Arm`], B[`${sideName}ForeArm`], upperDir);
+    aimBone(B[`${sideName}Arm`], B[`${sideName}ForeArm`], upperDir, ARM_AXIS);
     const elRot = euler(-pose[`el${key}`], 0, 0);
     const foreDir = DOWN.clone().applyQuaternion(elRot).applyQuaternion(shRot).applyQuaternion(torsoQ);
-    aimBone(B[`${sideName}ForeArm`], B[`${sideName}Hand`], foreDir);
+    aimBone(B[`${sideName}ForeArm`], B[`${sideName}Hand`], foreDir, ARM_AXIS);
   }
 }
 
